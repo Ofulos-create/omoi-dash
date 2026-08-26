@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f4f2ed">
+  <meta name="description" content="気がかりを預け、開始日と終了予定日を忘れず確認するためのシンプルなアプリ">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>おぼえておくね</title>
+  <style>
+    :root{color-scheme:light;--bg:#f4f2ed;--surface:#fffdf9;--soft:#ebe8e1;--text:#252721;--muted:#73766d;--line:#dedbd3;--primary:#376b55;--primary-soft:#e2eee7;--warning:#a84e31;--warning-soft:#fae8df;--urgent:#9d2f37;--urgent-soft:#f9e2e4;--shadow:0 14px 40px rgba(48,49,41,.09)}
+    *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;min-height:100dvh;background:radial-gradient(circle at 100% 0,rgba(55,107,85,.1),transparent 33%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif;-webkit-tap-highlight-color:transparent}button,input{font:inherit}button{color:inherit;cursor:pointer}
+    .app{width:min(100%,580px);min-height:100dvh;margin:auto;padding:max(26px,env(safe-area-inset-top)) 18px calc(112px + env(safe-area-inset-bottom))}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}.brand{font-size:13px;font-weight:850;letter-spacing:.09em;color:var(--primary)}.date{font-size:12px;color:var(--muted)}h1{margin:0;font-size:clamp(27px,8vw,38px);line-height:1.25;letter-spacing:-.045em}.lead{margin:10px 0 28px;color:var(--muted);font-size:14px;line-height:1.7}
+    .section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:12px}.section-head h2{margin:0;font-size:16px}.section-head span{color:var(--muted);font-size:12px}.cards{display:grid;gap:12px}.card{padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:var(--shadow)}.card.urgent{border-color:#e6b9bd;background:linear-gradient(135deg,var(--urgent-soft),var(--surface) 65%)}.card.warning{border-color:#e7c3b1;background:linear-gradient(135deg,var(--warning-soft),var(--surface) 65%)}.card.today{border-color:#b9d1c5;background:linear-gradient(135deg,var(--primary-soft),var(--surface) 65%)}
+    .eyebrow{display:flex;align-items:center;gap:7px;margin-bottom:8px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.05em}.dot{width:8px;height:8px;border-radius:50%;background:var(--primary)}.urgent .dot{background:var(--urgent)}.warning .dot{background:var(--warning)}.card h3{margin:0;font-size:18px;line-height:1.45;overflow-wrap:anywhere}.dates{margin:8px 0 0;color:var(--muted);font-size:12px}.actions{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:9px;margin-top:17px}.button{min-height:46px;border:0;border-radius:14px;padding:10px 14px;font-weight:800}.button.primary{background:var(--primary);color:#fff}.button.secondary{background:var(--soft)}.button.ghost{background:transparent;color:var(--primary);border:1px solid var(--line)}
+    .empty{padding:42px 22px;border:1px dashed var(--line);border-radius:20px;text-align:center;color:var(--muted)}.empty-mark{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 13px;border-radius:50%;background:var(--primary-soft);color:var(--primary);font-size:22px}.empty strong{display:block;color:var(--text);margin-bottom:6px}.overview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}.overview-button{text-align:left;padding:16px;border:1px solid var(--line);border-radius:18px;background:rgba(255,253,249,.66)}.overview-button strong{display:block;font-size:23px;margin-bottom:4px}.overview-button span{color:var(--muted);font-size:12px}
+    .fab{position:fixed;z-index:10;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 36px),544px);height:60px;border:0;border-radius:18px;background:var(--primary);color:#fff;font-weight:850;font-size:16px;box-shadow:0 15px 32px rgba(55,107,85,.27)}
+    dialog{width:min(calc(100% - 20px),550px);max-height:92dvh;margin:auto auto 0;padding:0;border:0;border-radius:28px 28px 0 0;background:var(--surface);color:var(--text);box-shadow:var(--shadow)}dialog::backdrop{background:rgba(27,29,25,.48);backdrop-filter:blur(3px)}dialog[open]{animation:rise .2s ease-out}@keyframes rise{from{transform:translateY(24px);opacity:0}}.sheet{padding:10px 21px calc(24px + env(safe-area-inset-bottom));overflow-y:auto}.handle{width:42px;height:5px;border-radius:10px;background:var(--line);margin:0 auto 21px}.sheet-title-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.sheet h2{margin:0;font-size:21px}.close{width:40px;height:40px;border:0;border-radius:50%;background:var(--soft)}
+    .field{display:grid;gap:8px;margin-bottom:18px}.field label{font-size:12px;font-weight:800;color:var(--muted)}.field input{width:100%;min-height:50px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);color:var(--text);outline:none}.field input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}.quick-dates{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}.chip{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:transparent;font-size:12px;font-weight:750}.hint{margin:-8px 0 18px;color:var(--muted);font-size:11px;line-height:1.55}.error{min-height:20px;margin:-8px 0 8px;color:var(--urgent);font-size:12px}.form-actions{display:grid;grid-template-columns:1fr 2fr;gap:9px;margin-top:8px}.delete{width:100%;margin-top:10px;border:0;background:transparent;color:var(--urgent);padding:14px;font-weight:750}
+    .list{display:grid;gap:9px}.list-item{width:100%;padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--bg);text-align:left}.list-item strong{display:block;line-height:1.45;overflow-wrap:anywhere}.list-meta{display:flex;justify-content:space-between;gap:10px;margin-top:6px;color:var(--muted);font-size:11px}.list-empty{padding:28px;text-align:center;color:var(--muted)}
+    @media(min-width:600px){.app{padding-top:44px}dialog{margin:auto;border-radius:28px}.sheet{padding-bottom:24px}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topbar"><span class="brand">OMOI DASH</span><span class="date" id="todayLabel"></span></div>
+    <h1 id="greeting">確認しましょう</h1>
+    <p class="lead" id="lead">覚えておくことは、ここに任せてください。</p>
+    <div class="section-head"><h2>確認が必要</h2><span id="attentionCount"></span></div>
+    <section class="cards" id="attentionList" aria-live="polite"></section>
+    <section class="overview" aria-label="項目の一覧">
+      <button class="overview-button" id="activeListButton"><strong id="activeCount">0</strong><span>預かり中</span></button>
+      <button class="overview-button" id="completedListButton"><strong id="completedCount">0</strong><span>完了したもの</span></button>
+    </section>
+  </main>
+  <button class="fab" id="addButton">＋ 気がかりを預ける</button>
+
+  <dialog id="taskDialog">
+    <form class="sheet" id="taskForm">
+      <div class="handle"></div><div class="sheet-title-row"><h2 id="formTitle">気がかりを預ける</h2><button class="close" type="button" data-close="taskDialog" aria-label="閉じる">×</button></div>
+      <div class="field"><label for="taskTitle">やること</label><input id="taskTitle" type="text" maxlength="80" placeholder="短い言葉で大丈夫です" autocomplete="off" required></div>
+      <div class="field"><label for="startDate">開始日・実施日</label><input id="startDate" type="date" required><div class="quick-dates" aria-label="開始日の候補"><button class="chip" type="button" data-offset="0">今日</button><button class="chip" type="button" data-offset="1">明日</button><button class="chip" type="button" data-offset="3">3日後</button><button class="chip" type="button" data-offset="7">1週間後</button></div></div>
+      <div class="field"><label for="endDate">終了予定日</label><input id="endDate" type="date" required></div>
+      <p class="hint">一日で終わるものは、開始日と同じままで登録できます。</p><p class="error" id="formError" role="alert"></p>
+      <div class="form-actions"><button class="button secondary" type="button" data-close="taskDialog">やめる</button><button class="button primary" type="submit">預ける</button></div>
+      <button class="delete" id="deleteButton" type="button" hidden>この項目を削除</button>
+    </form>
+  </dialog>
+  <dialog id="listDialog"><div class="sheet"><div class="handle"></div><div class="sheet-title-row"><h2 id="listTitle">預かり中</h2><button class="close" type="button" data-close="listDialog" aria-label="閉じる">×</button></div><div class="list" id="fullList"></div></div></dialog>
+
+  <script>
+    "use strict";
+    const STORAGE_KEY="omoi-dash-tasks-v1",MAX_HOME_ITEMS=3;
+    const state={tasks:loadTasks(),editingId:null,endDateTouched:false};
+    const $=s=>document.querySelector(s);
+    const el={todayLabel:$("#todayLabel"),greeting:$("#greeting"),lead:$("#lead"),attentionCount:$("#attentionCount"),attentionList:$("#attentionList"),activeCount:$("#activeCount"),completedCount:$("#completedCount"),taskDialog:$("#taskDialog"),taskForm:$("#taskForm"),formTitle:$("#formTitle"),taskTitle:$("#taskTitle"),startDate:$("#startDate"),endDate:$("#endDate"),formError:$("#formError"),deleteButton:$("#deleteButton"),listDialog:$("#listDialog"),listTitle:$("#listTitle"),fullList:$("#fullList")};
+    function loadTasks(){try{const value=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(value)?value:[]}catch{return[]}}
+    function saveTasks(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state.tasks))}
+    function localDate(date=new Date()){return`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`}
+    function addDays(dateString,amount){const date=new Date(`${dateString}T00:00:00`);date.setDate(date.getDate()+amount);return localDate(date)}
+    function dayDiff(dateString){return Math.round((new Date(`${dateString}T00:00:00`)-new Date(`${localDate()}T00:00:00`))/86400000)}
+    function formatDate(value){return new Intl.DateTimeFormat("ja-JP",{month:"numeric",day:"numeric",weekday:"short"}).format(new Date(`${value}T00:00:00`))}
+    function escapeHtml(text){return String(text).replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"})[c])}
+    function priority(task){if(task.status==="done")return 99;const start=dayDiff(task.startDate),end=dayDiff(task.endDate);if(end<0)return 0;if(task.status==="todo"&&start<0)return 1;if(end===0)return 2;if(task.status==="todo"&&start===0)return 3;if(task.status==="doing"&&end<=2)return 4;return 10}
+    function attentionInfo(task){const start=dayDiff(task.startDate),end=dayDiff(task.endDate);if(end<0)return{kind:"urgent",label:"期限超過",message:`終了予定日を${Math.abs(end)}日過ぎています`};if(task.status==="todo"&&start<0)return{kind:"warning",label:"未着手",message:`開始日を${Math.abs(start)}日過ぎています`};if(end===0)return{kind:"urgent",label:"今日まで",message:task.status==="doing"?"進行中です":"今日中の予定です"};if(task.status==="todo"&&start===0)return{kind:"today",label:"今日から",message:"開始日になりました"};if(task.status==="doing"&&end<=2)return{kind:"warning",label:"進行中",message:`終了予定日まであと${end}日です`};return null}
+    function render(){const now=new Date(),hour=now.getHours();el.todayLabel.textContent=new Intl.DateTimeFormat("ja-JP",{month:"long",day:"numeric",weekday:"short"}).format(now);el.greeting.textContent=hour<11?"おはようございます":hour<18?"おつかれさまです":"今日もおつかれさまです";const active=state.tasks.filter(t=>t.status!=="done"),completed=state.tasks.filter(t=>t.status==="done"),attention=active.filter(attentionInfo).sort((a,b)=>priority(a)-priority(b)||a.endDate.localeCompare(b.endDate));el.activeCount.textContent=active.length;el.completedCount.textContent=completed.length;el.attentionCount.textContent=attention.length?`${attention.length}件`:"";el.lead.textContent=attention.length?`確認が必要なものが${attention.length}件あります。`:"今すぐ確認が必要なものはありません。";el.attentionList.innerHTML=attention.length?attention.slice(0,MAX_HOME_ITEMS).map(taskCard).join("")+(attention.length>MAX_HOME_ITEMS?`<button class="button ghost" data-action="show-active">残り${attention.length-MAX_HOME_ITEMS}件も確認する</button>`:""):`<div class="empty"><span class="empty-mark">✓</span><strong>確認はありません</strong><span>思いついたことは、下のボタンから預けられます。</span></div>`}
+    function taskCard(task){const info=attentionInfo(task),doing=task.status==="doing";return`<article class="card ${info.kind}"><div class="eyebrow"><span class="dot"></span>${info.label} · ${info.message}</div><h3>${escapeHtml(task.title)}</h3><p class="dates">開始 ${formatDate(task.startDate)}　終了 ${formatDate(task.endDate)}</p><div class="actions"><button class="button primary" data-action="${doing?"complete":"start"}" data-id="${task.id}">${doing?"完了":"今日始める"}</button><button class="button secondary" data-action="edit" data-id="${task.id}">日付を変更</button></div></article>`}
+    function openTaskDialog(task=null){state.editingId=task?.id||null;state.endDateTouched=Boolean(task);el.formTitle.textContent=task?"内容を変更":"気がかりを預ける";el.taskTitle.value=task?.title||"";el.startDate.value=task?.startDate||localDate();el.endDate.value=task?.endDate||el.startDate.value;el.deleteButton.hidden=!task;el.formError.textContent="";el.taskDialog.showModal();setTimeout(()=>el.taskTitle.focus(),100)}
+    function openList(mode){const done=mode==="completed";const tasks=state.tasks.filter(t=>done?t.status==="done":t.status!=="done").sort((a,b)=>done?(b.completedAt||0)-(a.completedAt||0):priority(a)-priority(b)||a.startDate.localeCompare(b.startDate));el.listTitle.textContent=done?"完了したもの":"預かり中";el.fullList.innerHTML=tasks.length?tasks.map(t=>`<button class="list-item" data-id="${t.id}"><strong>${escapeHtml(t.title)}</strong><span class="list-meta"><span>${t.status==="done"?"完了":t.status==="doing"?"進行中":"未着手"}</span><span>${formatDate(t.startDate)} → ${formatDate(t.endDate)}</span></span></button>`).join(""):`<div class="list-empty">まだありません</div>`;el.listDialog.showModal()}
+    function updateStatus(id,status){const task=state.tasks.find(t=>t.id===id);if(!task)return;task.status=status;if(status==="doing"&&dayDiff(task.startDate)<0)task.startDate=localDate();task.completedAt=status==="done"?Date.now():null;saveTasks();render()}
+    $("#addButton").addEventListener("click",()=>openTaskDialog());$("#activeListButton").addEventListener("click",()=>openList("active"));$("#completedListButton").addEventListener("click",()=>openList("completed"));
+    document.addEventListener("click",event=>{const close=event.target.closest("[data-close]");if(close)$("#"+close.dataset.close).close()});
+    el.attentionList.addEventListener("click",event=>{const button=event.target.closest("[data-action]");if(!button)return;const action=button.dataset.action;if(action==="start")updateStatus(button.dataset.id,"doing");if(action==="complete")updateStatus(button.dataset.id,"done");if(action==="edit")openTaskDialog(state.tasks.find(t=>t.id===button.dataset.id));if(action==="show-active")openList("active")});
+    el.fullList.addEventListener("click",event=>{const button=event.target.closest("[data-id]");if(!button)return;el.listDialog.close();openTaskDialog(state.tasks.find(t=>t.id===button.dataset.id))});
+    el.startDate.addEventListener("change",()=>{if(!state.endDateTouched||el.endDate.value<el.startDate.value)el.endDate.value=el.startDate.value;el.formError.textContent=""});el.endDate.addEventListener("change",()=>{state.endDateTouched=true;el.formError.textContent=""});
+    document.querySelectorAll("[data-offset]").forEach(button=>button.addEventListener("click",()=>{el.startDate.value=addDays(localDate(),Number(button.dataset.offset));if(!state.endDateTouched||el.endDate.value<el.startDate.value)el.endDate.value=el.startDate.value}));
+    el.taskForm.addEventListener("submit",event=>{event.preventDefault();const title=el.taskTitle.value.trim();if(!title||!el.startDate.value||!el.endDate.value){el.formError.textContent="内容と2つの日付を入力してください。";return}if(el.endDate.value<el.startDate.value){el.formError.textContent="終了予定日は開始日以降にしてください。";return}if(state.editingId){Object.assign(state.tasks.find(t=>t.id===state.editingId),{title,startDate:el.startDate.value,endDate:el.endDate.value})}else state.tasks.push({id:crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random()}`,title,startDate:el.startDate.value,endDate:el.endDate.value,status:"todo",createdAt:Date.now(),completedAt:null});saveTasks();el.taskDialog.close();render()});
+    el.deleteButton.addEventListener("click",()=>{if(!state.editingId||!confirm("この項目を削除しますか？"))return;state.tasks=state.tasks.filter(t=>t.id!==state.editingId);saveTasks();el.taskDialog.close();render()});
+    [el.taskDialog,el.listDialog].forEach(dialog=>dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close()}));
+    if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+    render();
+  </script>
+</body>
+</html>
